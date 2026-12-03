@@ -50,7 +50,9 @@ Exact location मिलने पर `MAP_URL` में verified Google Maps l
 अपना संगीत जोड़ने हेतु: फ़ाइल को `public/media/audio/ambient.mp3` में रखें और
 `src/lib/audio.ts` में `AMBIENT_FILE` को `` `${import.meta.env.BASE_URL}media/audio/ambient.mp3` `` करें।
 
-## GitHub Pages पर publish (स्वीकृति के बाद ही)
+**Live:** https://vickiedevil.github.io/angoori-devi-memorial/
+
+## GitHub Pages पर publish
 
 1. GitHub पर नया repository बनाएँ और यह folder push करें (`main` branch)।
 2. Repository → Settings → Pages → Source: **GitHub Actions**।

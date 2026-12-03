@@ -77,6 +77,7 @@ export function shareText(url = pageUrl()): string {
     `दिनांक : ${c.day}, ${c.date}`,
     `समय : ${c.time}`,
     `स्थान : ${c.venue}`,
+    `रास्ता : ${MAP_URL}`,
     '',
     `शोकाकुल : ${MEMORIAL.family}`,
     `संपर्क : ${MEMORIAL.contact.name}, ${MEMORIAL.contact.phone}`,

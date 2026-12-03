@@ -1,6 +1,7 @@
 # Project Status — 3 दिसंबर 2026
 
-**स्थिति:** Core experience पूर्ण, local preview हेतु तैयार। **Publish नहीं किया गया** (आपकी स्वीकृति लंबित)।
+**स्थिति:** Live — https://vickiedevil.github.io/angoori-devi-memorial/ (GitHub Pages, repo `VickieDevil/angoori-devi-memorial`)।
+स्थान अपडेट: श्री दाऊजी मंदिर, होली चौक, जेवर — exact Google Maps directions (28.12045367526704, 77.55625207857275)।
 
 - Dev: http://127.0.0.1:4173
 - Production preview: http://127.0.0.1:4174 (`npm run build && npm run preview`)
@@ -36,10 +37,9 @@ Screenshots: `docs/screenshots/`
 
 ## सीमाएँ / शेष
 
-1. स्थान का exact verified pin उपलब्ध नहीं — map बटन locality search खोलता है।
 2. संगीत file नहीं दी गई — procedural तानपुरा-drone उपयोग (README में बदलने की विधि)।
 3. Testing Chrome (desktop + mobile emulation) में हुई; **असली iPhone Safari / Android पर जाँच अभी शेष** (autoplay नीतियाँ device पर भिन्न हो सकती हैं — fallbacks मौजूद हैं)।
 4. 3D library chunk ~223 KB gzip — धीमे नेटवर्क पर लिफ़ाफ़ा आने में कुछ सेकंड (loader दिखता है)।
 5. स्मृति चित्र 1 पर मूल "Shot on OnePlus" watermark है — मूल चित्र अपरिवर्तित रखा गया।
 6. WhatsApp preview image का absolute URL केवल GitHub Actions build (या `SITE_URL` env) में लगता है।
-7. Git repository initialize/commit नहीं किया गया; publish नहीं किया गया।
+7. `robots: noindex` रखा गया है — site link से खुलती है पर Google search में नहीं दिखेगी (पारिवारिक निजता हेतु)।
