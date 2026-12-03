@@ -3,7 +3,7 @@ const url = process.argv[2];
 const b = await chromium.launch({ channel: 'chrome' });
 const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
 await p.addInitScript(() => { window.__o = []; window.open = (u) => (window.__o.push(String(u)), null); });
-await p.goto(url + '#karyakram'); await p.waitForSelector('.letter-open', { timeout: 30000 });
+await p.goto(url + '?fresh=' + Date.now() + '#karyakram'); await p.waitForSelector('.letter-open', { timeout: 30000 });
 await p.click('.letter-actions >> text=WhatsApp पर भेजें');
 const wa = decodeURIComponent((await p.evaluate(() => window.__o[0])).replace('https://wa.me/?text=', ''));
 console.log(wa);
