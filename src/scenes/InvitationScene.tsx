@@ -1,0 +1,160 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import gsap from 'gsap';
+import { MAP_URL, MEMORIAL, TEL_URL } from '../data/memorial';
+import { Divider } from '../components/Ornaments';
+import { copyLink, openWhatsApp } from '../lib/share';
+import { Icon } from '../components/Icons';
+
+interface Props {
+  reducedMotion: boolean;
+  onMemories: () => void;
+  toast: (m: string) => void;
+}
+
+function LetterContent({ onMemories, toast, interactive }: { onMemories: () => void; toast: (m: string) => void; interactive: boolean }) {
+  const c = MEMORIAL.ceremony;
+  const tab = interactive ? 0 : -1;
+  return (
+    <div className="letter-content">
+      <div className="letter-corner tl" aria-hidden="true" />
+      <div className="letter-corner tr" aria-hidden="true" />
+      <div className="letter-corner bl" aria-hidden="true" />
+      <div className="letter-corner br" aria-hidden="true" />
+      <p className="om" aria-hidden="true">ॐ</p>
+      <h2 className="letter-title">श्राद्ध कार्यक्रम</h2>
+      <p className="letter-sub">
+        {MEMORIAL.honorific} <strong>{MEMORIAL.name}</strong> की पुण्य स्मृति में
+      </p>
+      <Divider />
+      <p className="rituals">{c.rituals}</p>
+      <div className="facts">
+        <div className="fact">
+          <span className="fact-icon"><Icon name="calendar" /></span>
+          <span className="fact-label">दिनांक</span>
+          <span className="fact-value">
+            {c.day}, <b>{c.date}</b>
+          </span>
+        </div>
+        <div className="fact">
+          <span className="fact-icon"><Icon name="clock" /></span>
+          <span className="fact-label">समय</span>
+          <span className="fact-value"><b>{c.time}</b></span>
+        </div>
+        <div className="fact fact-wide">
+          <span className="fact-icon"><Icon name="pin" /></span>
+          <span className="fact-label">स्थान</span>
+          <span className="fact-value"><b>{c.venue}</b></span>
+        </div>
+      </div>
+      <p className="letter-request">आपकी गरिमामयी उपस्थिति प्रार्थनीय है।</p>
+      <div className="letter-family">
+        <p>
+          <span className="lbl">शोकाकुल :</span> {MEMORIAL.family}
+        </p>
+        <p>
+          <span className="lbl">संपर्क :</span> {MEMORIAL.contact.name},{' '}
+          <a href={TEL_URL} tabIndex={tab} className="phone">
+            {MEMORIAL.contact.phone}
+          </a>
+        </p>
+      </div>
+      <div className="letter-actions">
+        <a className="btn btn-gold" href={MAP_URL} target="_blank" rel="noopener noreferrer" tabIndex={tab}>
+          <Icon name="pin" /> रास्ता देखें
+        </a>
+        <a className="btn btn-gold" href={TEL_URL} tabIndex={tab}>
+          <Icon name="phone" /> कॉल करें
+        </a>
+        <button className="btn btn-wa" onClick={openWhatsApp} tabIndex={tab}>
+          <Icon name="whatsapp" /> WhatsApp पर भेजें
+        </button>
+        <button
+          className="btn btn-ghost"
+          tabIndex={tab}
+          onClick={async () => toast((await copyLink()) ? 'लिंक कॉपी हो गया' : 'लिंक कॉपी नहीं हो सका')}
+        >
+          <Icon name="link" /> लिंक कॉपी करें
+        </button>
+        <button className="btn btn-ghost" onClick={onMemories} tabIndex={tab}>
+          <Icon name="photos" /> स्मृतियाँ देखें
+        </button>
+      </div>
+      <p className="map-note">"रास्ता देखें" से Google Maps में श्री दाऊजी मंदिर तक दिशा-निर्देश खुलेंगे।</p>
+    </div>
+  );
+}
+
+/**
+ * तीन-तह (tri-fold) पत्र — हर panel में पूरी सामग्री की प्रति, अपने तिहाई भाग पर clip।
+ * Unfold के बाद एकल accessible पत्र रह जाता है।
+ */
+export default function InvitationScene({ reducedMotion, onMemories, toast }: Props) {
+  const measure = useRef<HTMLDivElement>(null);
+  const fold = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState(0);
+  const [phase, setPhase] = useState<'measure' | 'fold' | 'open'>(reducedMotion ? 'open' : 'measure');
+
+  useLayoutEffect(() => {
+    if (phase !== 'measure' || !measure.current) return;
+    setH(measure.current.offsetHeight);
+    setPhase('fold');
+  }, [phase]);
+
+  useLayoutEffect(() => {
+    if (phase !== 'fold' || !fold.current) return;
+    const ctx = gsap.context(() => {
+      // बंद अवस्था: ऊपरी तह नीचे की ओर, निचली तह ऊपर की ओर मुड़ी हुई
+      gsap.set('.panel-top', { transformOrigin: '50% 100%', rotateX: -179.5, z: 1 });
+      gsap.set('.panel-bottom', { transformOrigin: '50% 0%', rotateX: 179.5, z: 2 });
+      const tl = gsap.timeline({ onComplete: () => setPhase('open') });
+      tl.from('.fold-stack', { y: 60, rotateX: 18, scale: 0.86, opacity: 0, duration: 0.9, ease: 'power3.out' })
+        .to('.panel-bottom', { rotateX: 0, duration: 1.1, ease: 'power2.inOut' }, 0.6)
+        .to('.panel-top', { rotateX: 0, duration: 1.1, ease: 'power2.inOut' }, 1.3)
+        .to('.fold-stack', { rotateX: 0, duration: 0.6 }, 1.9);
+    }, fold);
+    return () => ctx.revert();
+  }, [phase]);
+
+  useLayoutEffect(() => {
+    if (phase !== 'open') return;
+    gsap.fromTo('.scene-invite .letter-actions .btn', { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.06, duration: 0.5, ease: 'power2.out' });
+  }, [phase]);
+
+  const third = h / 3;
+  const panel = (cls: string, i: number, children: ReactNode) => (
+    <div className={`panel ${cls}`} style={{ height: third, top: i * third }}>
+      <div className="panel-front">
+        <div className="panel-clip" style={{ top: -i * third, height: h }}>
+          {children}
+        </div>
+      </div>
+      <div className="panel-back" aria-hidden="true" />
+    </div>
+  );
+
+  return (
+    <section className="scene scene-invite" aria-label="श्राद्ध कार्यक्रम निमंत्रण">
+      <div className="invite-wrap">
+        {phase === 'measure' && (
+          <div ref={measure} className="letter letter-measure" aria-hidden="true">
+            <LetterContent onMemories={onMemories} toast={toast} interactive={false} />
+          </div>
+        )}
+        {phase === 'fold' && (
+          <div ref={fold} className="fold-scene" style={{ height: h }} aria-hidden="true">
+            <div className="fold-stack" style={{ height: h }}>
+              {panel('panel-top', 0, <div className="letter"><LetterContent onMemories={onMemories} toast={toast} interactive={false} /></div>)}
+              {panel('panel-mid', 1, <div className="letter"><LetterContent onMemories={onMemories} toast={toast} interactive={false} /></div>)}
+              {panel('panel-bottom', 2, <div className="letter"><LetterContent onMemories={onMemories} toast={toast} interactive={false} /></div>)}
+            </div>
+          </div>
+        )}
+        {phase === 'open' && (
+          <div className="letter letter-open">
+            <LetterContent onMemories={onMemories} toast={toast} interactive />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

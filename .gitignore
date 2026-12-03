@@ -1,0 +1,13 @@
+node_modules/
+dist/
+tests/shots/
+*.log
+.DS_Store
+
+# निजी originals (EXIF/GPS सहित) — website केवल public/media/ उपयोग करती है
+public/assets/
+docs/screenshots/
+.env
+.env.*
+.claude/
+*.tsbuildinfo
