@@ -54,6 +54,30 @@ const letter = await page.textContent('.letter-open');
 for (const s of ['द्वादशा, पगड़ी बंधन, ब्राह्मण भोज व प्रीतिभोज', 'शुक्रवार', '11 दिसंबर 2026', 'प्रातः 11 बजे से', 'होली चौक, जेवर, गौतम बुद्ध नगर', 'समस्त वशिष्ठ परिवार', 'विकास शर्मा', '9837265494', 'श्रीमती अंगूरी देवी']) {
   ok(`ceremony text: ${s}`, letter.includes(s));
 }
+// शोकाकुल परिवार — क्रम सहित
+const famOrder = ['विशेष निवेदन', 'कृपया अंतिम यात्रा में सम्मिलित होने वाले सभी महानुभाव महाप्रसादी ग्रहण करने हेतु अवश्य पधारें।', 'शोकाकुल परिवार', 'पुत्रगण', 'श्री राम प्रकाश शर्मा', 'श्री नन्द किशोर शर्मा', 'भतीजा', 'श्री रामकुमार शर्मा', 'पौत्रगण', 'संजीव शर्मा', 'विकास शर्मा', 'आकाश शर्मा', 'शिवा शर्मा', 'यतीश शर्मा', 'दीपक शर्मा', 'दुष्यंत शर्मा', 'देव शर्मा', 'प्रपौत्रगण', 'माधव शर्मा', 'केशव शर्मा', 'समस्त वशिष्ठ परिवार', 'संपर्क', 'विकास शर्मा — 9837265494'];
+let pos = letter.indexOf('होली चौक'), inOrder = true;
+for (const t of famOrder) { const i = letter.indexOf(t, pos); if (i < 0) { inOrder = false; console.log('  missing/out of order:', t); break; } pos = i; }
+ok('special note below ceremony + family names in exact order', inOrder);
+const clipped = await page.evaluate(async () => {
+  const s = document.querySelector('.scene-invite');
+  const out = [];
+  for (const el of document.querySelectorAll('.special-note, .family-h, .family-rel, .family-names li, .family-all, .family-contact')) {
+    el.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 30));
+    if (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth || el.getBoundingClientRect().left < 0) out.push(el.textContent);
+  }
+  s.scrollTo(0, 0);
+  return out;
+});
+ok('family section: no clipping', clipped.length === 0, clipped.join(' | '));
+await page.$eval('.family', (e) => e.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(1300);
+await page.screenshot({ path: `tests/shots/${tag}-f-family.png` });
+await page.$eval('.special-note', (e) => e.scrollIntoView({ block: 'center' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `tests/shots/${tag}-f-note.png` });
+await page.$eval('.scene-invite', (e) => e.scrollTo(0, 0));
 ok('hash = #karyakram', (await page.evaluate(() => location.hash)) === '#karyakram');
 const tel = await page.getAttribute('.letter-actions a[href^="tel:"]', 'href');
 ok('call button href', tel === 'tel:+919837265494', tel);

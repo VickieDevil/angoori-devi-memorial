@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import gsap from 'gsap';
 import { MAP_URL, MEMORIAL, TEL_URL } from '../data/memorial';
 import { Divider } from '../components/Ornaments';
@@ -46,18 +46,41 @@ function LetterContent({ onMemories, toast, interactive }: { onMemories: () => v
           <span className="fact-value"><b>{c.venue}</b></span>
         </div>
       </div>
+      <aside className="special-note" aria-labelledby="special-note-h">
+        <span className="special-note-flower" aria-hidden="true">
+          <svg viewBox="-12 -12 24 24" width="20" height="20">
+            {[0, 45, 90, 135].map((r) => (
+              <ellipse key={r} rx="3.2" ry="9" transform={`rotate(${r})`} fill="#fff9ee" opacity=".92" />
+            ))}
+            <circle r="3" fill="#c9a45c" />
+          </svg>
+        </span>
+        <h3 id="special-note-h" className="special-note-h">{MEMORIAL.specialNote.heading}</h3>
+        <p className="special-note-text">{MEMORIAL.specialNote.text}</p>
+      </aside>
       <p className="letter-request">आपकी गरिमामयी उपस्थिति प्रार्थनीय है।</p>
-      <div className="letter-family">
-        <p>
-          <span className="lbl">शोकाकुल :</span> {MEMORIAL.family}
-        </p>
-        <p>
-          <span className="lbl">संपर्क :</span> {MEMORIAL.contact.name},{' '}
+      <section className="family" aria-labelledby="family-h">
+        <Divider className="reveal" />
+        <h3 id="family-h" className="family-h reveal">शोकाकुल परिवार</h3>
+        {MEMORIAL.familyGroups.map((g) => (
+          <div key={g.relation} className={`family-group reveal fg-${g.names.length > 2 ? 'many' : 'few'}`}>
+            <p className="family-rel">{g.relation}</p>
+            <ul className="family-names">
+              {g.names.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <Divider className="reveal" />
+        <p className="family-all reveal">{MEMORIAL.family}</p>
+        <p className="family-contact reveal">
+          <span className="lbl">संपर्क :</span> {MEMORIAL.contact.name} —{' '}
           <a href={TEL_URL} tabIndex={tab} className="phone">
             {MEMORIAL.contact.phone}
           </a>
         </p>
-      </div>
+      </section>
       <div className="letter-actions">
         <a className="btn btn-gold" href={MAP_URL} target="_blank" rel="noopener noreferrer" tabIndex={tab}>
           <Icon name="pin" /> रास्ता देखें
@@ -114,6 +137,28 @@ export default function InvitationScene({ reducedMotion, onMemories, toast }: Pr
     }, fold);
     return () => ctx.revert();
   }, [phase]);
+
+  // शोकाकुल परिवार व निवेदन — scroll में आने पर हल्का reveal
+  useEffect(() => {
+    if (phase !== 'open') return;
+    const els = document.querySelectorAll('.letter-open .reveal');
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      els.forEach((e) => e.classList.add('in'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in');
+            io.unobserve(en.target);
+          }
+        }),
+      { threshold: 0.15 },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [phase, reducedMotion]);
 
   useLayoutEffect(() => {
     if (phase !== 'open') return;
