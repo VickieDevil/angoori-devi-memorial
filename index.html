@@ -37,5 +37,17 @@
     </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- GoatCounter: कितने लोगों ने देखा और कौन-सा button दबाया (vickiedevil.goatcounter.com) -->
+    <script>
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest && e.target.closest('a,button');
+        if (!el || !window.goatcounter || !window.goatcounter.count) return;
+        var href = el.getAttribute('href') || '';
+        var kind = /wa\.me|whatsapp/i.test(href) ? 'whatsapp' : /maps/i.test(href) ? 'map' : /^tel:/i.test(href) ? 'call' : 'button';
+        var name = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        window.goatcounter.count({ path: 'click-' + kind + '-' + name.replace(/ /g, '-'), title: name, event: true });
+      }, true);
+    </script>
+    <script data-goatcounter="https://vickiedevil.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   </body>
 </html>
