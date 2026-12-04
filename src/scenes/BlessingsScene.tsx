@@ -17,7 +17,7 @@ interface Props {
 }
 
 export default function BlessingsScene({ muted, paused, reducedMotion, onVideo, onVeil, onUnmute, onNext }: Props) {
-  const [phase, setPhase] = useState<'invite' | 'video' | 'message'>('invite');
+  const [phase, setPhase] = useState<'invite' | 'video' | 'message'>('video');
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
